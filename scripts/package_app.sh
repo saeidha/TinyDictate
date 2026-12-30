@@ -72,6 +72,7 @@ cp "$BIN" "$MACOS_DIR/$APP_NAME"
 # SwiftPM resource bundles (*.bundle) sit next to the binary; Bundle.module looks in Resources.
 shopt -s nullglob
 for b in "$BIN_DIR"/*.bundle; do
+  [[ $b == *Tests.bundle ]] && continue  # test fixtures do not belong in the app
   cp -R "$b" "$RES_DIR/"
 done
 shopt -u nullglob
