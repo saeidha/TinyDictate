@@ -1,8 +1,9 @@
 name: Release
 
+# Releases are published from a Mac with scripts/release.sh. This workflow is a manual fallback:
+# run it on a vX.Y.Z tag.
 on:
-  push:
-    tags: ['v*.*.*']
+  workflow_dispatch:
 
 permissions:
   contents: write

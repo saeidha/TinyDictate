@@ -53,5 +53,5 @@ Native macOS 14+ SwiftUI speech-to-text app for English and Persian, powered by
 ## 8. Release
 - `scripts/package_app.sh`: signed `.app` (ad-hoc by default), `.dmg`, `.zip`, `SHA256SUMS.txt`.
 - `ci.yml`: build and test on push and pull request.
-- `release.yml`: on `v*.*.*` tags, universal build, optional Developer ID signing and notarization,
-  GitHub Release with the artifacts.
+- `scripts/release.sh`: universal build on a Mac, published as the latest GitHub Release.
+- `release.yml`: manual fallback with the same result and optional Developer ID signing and notarization.

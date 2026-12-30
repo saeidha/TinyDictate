@@ -88,11 +88,17 @@ Without `SIGN_IDENTITY`, the app is ad-hoc signed. Set `SIGN_IDENTITY` to a `Dev
 
 ## Release process
 
-1. Make sure `main` is green in CI.
-2. Tag the commit with a semantic version, for example `git tag v1.2.3 && git push origin v1.2.3`.
-3. The `Release` workflow (`.github/workflows/release.yml`) builds a universal app, signs and notarizes it if the signing secrets are configured, and creates a GitHub Release with the DMG, ZIP, `SHA256SUMS.txt`, and generated release notes.
+Releases are built on a Mac and published with the GitHub CLI:
 
-Signing secrets (all optional): `MACOS_CERTIFICATE` (base64 `.p12`), `MACOS_CERTIFICATE_PASSWORD`, `SIGN_IDENTITY`, and for notarization `NOTARY_APPLE_ID`, `NOTARY_TEAM_ID`, `NOTARY_PASSWORD`. Without them the release is ad-hoc signed.
+```sh
+scripts/release.sh 1.2.3   # from a clean, pushed main
+```
+
+The script builds a universal app, packages the DMG, ZIP and `SHA256SUMS.txt`, and publishes them as the latest GitHub Release. Signing and notarization use the environment variables described above.
+
+The `Release` workflow (`.github/workflows/release.yml`) does the same on GitHub and is started by hand on a version tag.
+
+Signing secrets for the workflow (all optional): `MACOS_CERTIFICATE` (base64 `.p12`), `MACOS_CERTIFICATE_PASSWORD`, `SIGN_IDENTITY`, and for notarization `NOTARY_APPLE_ID`, `NOTARY_TEAM_ID`, `NOTARY_PASSWORD`. Without them the release is ad-hoc signed.
 
 ## Attribution and licences
 

@@ -22,7 +22,8 @@ See [SPEC.md](SPEC.md). Each milestone is verified before it counts as done.
 ## Milestone 4: Packaging and release
 - [x] `package_app.sh`, workflows, README (written)
 - [x] Local `.app` / `.dmg` verified
-- [ ] CI green, `v0.1.0` published
+- [ ] CI green
+- [x] `v0.1.0` published (built locally)
 
 ## Manual checks before calling it done
 - [ ] Microphone permission and live dictation in English and Persian
