@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - name: Check out (submodules not fetched recursively)
+        uses: actions/checkout@v4
+
+      # The tinyasr upstream is ~2 GB of history: fetch only the pinned commit, without blobs
+      # beyond what the working tree needs.
+      - name: Initialise tinyasr submodule (shallow)
+        run: git submodule update --init --depth 1 --filter=blob:none third_party/tinyasr
+
+      - name: Verify tinyasr models are materialised
+        run: |
+          set -euo pipefail
+          for f in en-fa.tzf.gz silero_vad.onnx.gz tinylid.bin.gz tinypar.tpar.gz; do
+            test -s "third_party/tinyasr/models/$f" || { echo "missing $f"; exit 1; }
+            gzip -t "third_party/tinyasr/models/$f"
+          done
+          ls -l third_party/tinyasr/models
+
+      - name: Select Xcode with Swift 6
+        run: |
+          set -euo pipefail
+          sudo xcode-select -s /Applications/Xcode_16.4.app
+          swift --version
+          swift --version 2>&1 | grep -q "Swift version 6" || { echo "Swift 6 required"; exit 1; }
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            build/cargo
+          key: cargo-${{ runner.os }}-${{ hashFiles('third_party/tinyasr/Cargo.lock') }}
+
+      - name: Build libtinyasr
+        run: scripts/build_tinyasr.sh
+
+      - name: Build
+        run: swift build -c release
+
+      - name: Test
+        run: swift test
