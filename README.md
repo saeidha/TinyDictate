@@ -7,12 +7,13 @@ TinyDictate is a native macOS (14 or later) speech-to-text app for English and P
 - Live dictation as you speak
 - File transcription
 - English and Persian, detected automatically
-- Menu bar item and main window
+- Menu bar item and main window, with a history of recent transcripts
+- Drop an audio file on the menu bar icon or the window
 - Global hotkey: double-tap Fn
 
 ## Install
 
-Download `TinyDictate-<version>.dmg` (or the `.zip`) from the [GitHub Releases](https://github.com/OWNER/REPO/releases) page, then drag TinyDictate to Applications.
+Download `TinyDictate-<version>.dmg` (or the `.zip`) from the [GitHub Releases](https://github.com/saeidha/TinyDictate/releases) page, then drag TinyDictate to Applications.
 
 Release builds are ad-hoc signed and are not notarized by Apple unless the release notes say otherwise. On first launch macOS will block the app. To open it:
 
@@ -30,8 +31,12 @@ shasum -a 256 -c SHA256SUMS.txt
 ## Permissions
 
 - **Microphone**: required for dictation. macOS asks on first use.
-- **Accessibility or Input Monitoring**: required for the global Fn hotkey. Grant it in **System Settings > Privacy & Security**.
-- **Keyboard settings may conflict with the Fn hotkey.** If macOS uses Fn for Dictation or the emoji picker, the double-tap may not reach TinyDictate. Set **System Settings > Keyboard > "Press fn key to"** to a value that does not use Fn, and check the Dictation shortcut in the same pane.
+- **Input Monitoring or Accessibility**: required for the global Fn hotkey. Use **Grant Permission** in TinyDictate's settings, or **System Settings > Privacy & Security**. If the status does not change, quit and reopen the app. After rebuilding or updating an ad-hoc signed app you may have to remove the old entry and grant it again.
+- **Keyboard settings may conflict with the Fn hotkey.** If macOS uses Fn for Dictation or the emoji picker, the double-tap may not reach TinyDictate. Set **System Settings > Keyboard > "Press 🌐 key to"** to **Do Nothing**, and check the Dictation shortcut in the same pane.
+
+## Using the hotkey
+
+Tap Fn (Globe) twice quickly: each press shorter than 300 ms, both within 400 ms. The same gesture stops the recording. Holding Fn, or combining it with another key or a mouse click, does nothing.
 
 ## Models
 
@@ -53,7 +58,7 @@ Requirements:
 - Git, to fetch the tinyasr submodule
 
 ```sh
-git clone https://github.com/OWNER/REPO.git
+git clone https://github.com/saeidha/TinyDictate.git
 cd REPO
 git submodule update --init --depth 1 --filter=blob:none third_party/tinyasr
 

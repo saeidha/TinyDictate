@@ -3,17 +3,21 @@ import XCTest
 @testable import TinyDictateCore
 
 final class GzipTests: XCTestCase {
+
     private var directory: URL!
 
     override func setUpWithError() throws {
+
         directory = try makeTemporaryDirectory()
     }
 
     override func tearDownWithError() throws {
+
         try FileManager.default.removeItem(at: directory)
     }
 
     func testRoundTripOfLargeAndConcatenatedData() throws {
+
         var data = Data((0..<700_000).map { UInt8(truncatingIfNeeded: $0 &* 31 &+ $0 >> 9) })
         data.append(Data(repeating: 0, count: 2_000_000))
         let plain = directory.appending(path: "plain")
@@ -30,6 +34,7 @@ final class GzipTests: XCTestCase {
     }
 
     func testTruncatedAndCorruptInputThrow() throws {
+
         let plain = directory.appending(path: "plain")
         try Data((0..<100_000).map { UInt8(truncatingIfNeeded: $0 % 251) }).write(to: plain)
         var bytes = try Data(contentsOf: gzip(plain))
@@ -37,7 +42,7 @@ final class GzipTests: XCTestCase {
         let out = directory.appending(path: "out")
         try bytes.prefix(bytes.count - 4).write(to: bad)
         XCTAssertThrowsError(try Gzip.decompress(bad, to: out))
-        bytes[bytes.count - 8] ^= 0xFF // CRC
+        bytes[bytes.count - 8] ^= 0xFF
         try bytes.write(to: bad)
         XCTAssertThrowsError(try Gzip.decompress(bad, to: out))
         try Data("not gzip".utf8).write(to: bad)
@@ -46,7 +51,9 @@ final class GzipTests: XCTestCase {
 }
 
 final class TranscriptTests: XCTestCase {
+
     func testCommitPartialReplaceAndParagraphs() throws {
+
         var transcript = TranscriptAssembler()
         try transcript.apply(json: #"[{"type":"partial","open":[{"text":"Hel","start":0,"end":1}],"tail":[]}]"#)
         XCTAssertEqual(transcript.snapshot(language: .english).text, "Hel")
@@ -68,6 +75,7 @@ final class TranscriptTests: XCTestCase {
     }
 
     func testFileWordsAndJoin() throws {
+
         var transcript = TranscriptAssembler()
         try transcript.append(wordsJSON: #"[{"text":"中","start":0,"end":1},{"text":"文","start":1,"end":2,"join":true}]"#)
         try transcript.append(wordsJSON: #"[{"text":"ok","start":2,"end":3}]"#)
@@ -75,6 +83,7 @@ final class TranscriptTests: XCTestCase {
     }
 
     func testTextDirection() {
+
         XCTAssertTrue(TextDirection.isRightToLeft("سلام"))
         XCTAssertTrue(TextDirection.isRightToLeft("  ۱۲، «فیزیک» physics"))
         XCTAssertTrue(TextDirection.isRightToLeft("שלום"))
@@ -85,20 +94,25 @@ final class TranscriptTests: XCTestCase {
 }
 
 final class DecoderTests: XCTestCase {
+
     private var directory: URL!
 
     override func setUpWithError() throws {
+
         directory = try makeTemporaryDirectory()
     }
 
     override func tearDownWithError() throws {
+
         try FileManager.default.removeItem(at: directory)
     }
 
     private func decode(_ url: URL, chunkSeconds: Double = 0.5) async throws -> (samples: [Float], progress: [Double]) {
+
         var samples: [Float] = []
         var progress: [Double] = []
         for try await chunk in AudioFileDecoder.decode(url, chunkSeconds: chunkSeconds) {
+
             XCTAssertLessThanOrEqual(chunk.samples.count, Int(chunkSeconds * 16_000))
             samples += chunk.samples
             progress.append(chunk.progress)
@@ -108,17 +122,20 @@ final class DecoderTests: XCTestCase {
 
     /// A 3 s, 440 Hz stereo tone at 44.1 kHz in each container we promise, converted by the system tools.
     func testFormatsDecodeTo16kMono() async throws {
+
         let wav = directory.appending(path: "tone.wav")
         try writeTone(to: wav, seconds: 3, rate: 44_100)
         var files = [wav]
         for (name, arguments) in [("tone.m4a", ["-f", "m4af", "-d", "aac"]), ("tone.aac", ["-f", "adts", "-d", "aac"]),
                                   ("tone.flac", ["-f", "flac", "-d", "flac"]), ("tone.caf", ["-f", "caff", "-d", "LEI16"]),
                                   ("tone.mp4", ["-f", "mp4f", "-d", "aac"])] {
+
             let url = directory.appending(path: name)
             try runTool("/usr/bin/afconvert", arguments + [wav.path, url.path])
             files.append(url)
         }
         for url in files {
+
             let (samples, progress) = try await decode(url)
             XCTAssertEqual(Double(samples.count) / 16_000, 3, accuracy: 0.2, url.lastPathComponent)
             XCTAssertEqual(progress, progress.sorted(), url.lastPathComponent)
@@ -129,21 +146,26 @@ final class DecoderTests: XCTestCase {
     }
 
     func testUnsupportedAndMissingFiles() async throws {
+
         let junk = directory.appending(path: "junk.mp3")
         try Data("this is not audio".utf8).write(to: junk)
         do {
+
             _ = try await decode(junk)
             XCTFail("junk decoded")
         } catch let error as AudioDecodingError {
+
             XCTAssertEqual(error, .unsupportedFormat("junk.mp3"))
         }
         do {
+
             _ = try await decode(directory.appending(path: "absent.wav"))
             XCTFail("missing file decoded")
         } catch is AudioDecodingError {}
     }
 
     func testResamplerKeepsLength() {
+
         let resampler = Resampler(sourceRate: 48_000)!
         var out: [Float] = []
         for _ in 0..<100 { out += resampler.convert([Float](repeating: 0.1, count: 4800)) }
@@ -153,23 +175,28 @@ final class DecoderTests: XCTestCase {
 }
 
 final class ModelManagerTests: XCTestCase {
+
     private var directory: URL!
 
     override func setUpWithError() throws {
+
         directory = try makeTemporaryDirectory()
     }
 
     override func tearDownWithError() throws {
+
         try FileManager.default.removeItem(at: directory)
     }
 
     /// Downloads from the submodule through a file URL, so the real checksums are exercised without the network.
     func testDownloadVerifyInstallDelete() async throws {
+
         let manager = ModelManager(directory: directory.appending(path: "models"), baseURL: submoduleModels)
         let before = await manager.isReady
         XCTAssertFalse(before)
         var installed: [String] = []
         for try await progress in manager.download() where progress.phase == .installed {
+
             installed.append(progress.file)
         }
         XCTAssertEqual(installed, ModelFile.catalog.filter(\.isRequired).map(\.name))
@@ -185,19 +212,23 @@ final class ModelManagerTests: XCTestCase {
     }
 
     func testChecksumMismatchInstallsNothing() async throws {
+
         let manager = ModelManager(directory: directory, baseURL: submoduleModels,
                                    catalog: [ModelFile(name: ModelFile.paragraphs, gzipSHA256: "00")],
                                    attempts: 2, retryDelay: .milliseconds(1))
         do {
+
             for try await _ in manager.download() {}
             XCTFail("accepted a wrong checksum")
         } catch {
+
             XCTAssertEqual(error as? ModelDownloadError, .checksumMismatch(ModelFile.paragraphs))
         }
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: directory.path), [])
     }
 
     func testPinnedCommitMatchesSubmodule() throws {
+
         let head = try runTool("/usr/bin/git", ["-C", repositoryRoot.appending(path: "third_party/tinyasr").path,
                                             "rev-parse", "HEAD"])
         XCTAssertEqual(head.trimmingCharacters(in: .whitespacesAndNewlines), ModelManager.pinnedCommit)
