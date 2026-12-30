@@ -25,7 +25,6 @@ final class AppModel {
     let models: ModelStore
     let hotkey: HotkeyMonitor
     @ObservationIgnored private let service: TranscriptionService
-    @ObservationIgnored var onPhaseChange: (() -> Void)?
     @ObservationIgnored var onShowSurface: ((HotkeySurface) -> Void)?
 
     // MARK: - Initializer
@@ -61,10 +60,7 @@ final class AppModel {
     @ObservationIgnored private var job = 0
 
     // MARK: - Public Properties
-    private(set) var phase = Phase.idle {
-
-        didSet { self.onPhaseChange?() }
-    }
+    private(set) var phase = Phase.idle
 
     var transcript = ""
     private(set) var detectedLanguage: SpeechLanguage?

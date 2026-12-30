@@ -16,6 +16,8 @@ struct TranscriptEditor: NSViewRepresentable {
         view.allowsUndo = true
         view.font = .systemFont(ofSize: NSFont.systemFontSize + 2)
         view.textColor = .textColor
+        view.insertionPointColor = NSColor(Theme.Palette.accent)
+        view.selectedTextAttributes = [.backgroundColor: NSColor(Theme.Palette.accent).withAlphaComponent(0.3)]
         view.drawsBackground = false
         view.textContainerInset = NSSize(width: 6, height: 8)
         view.isVerticallyResizable = true
@@ -25,6 +27,8 @@ struct TranscriptEditor: NSViewRepresentable {
         view.setAccessibilityLabel("Transcript")
         let scroll = NSScrollView()
         scroll.hasVerticalScroller = true
+        scroll.autohidesScrollers = true
+        scroll.scrollerStyle = .overlay
         scroll.drawsBackground = false
         scroll.documentView = view
         return scroll

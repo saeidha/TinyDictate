@@ -8,6 +8,7 @@ TinyDictate is a native macOS (14 or later) speech-to-text app for English and P
 - File transcription
 - English and Persian, detected automatically
 - Menu bar item and main window, with a history of recent transcripts
+- Dark interface with right-to-left layout for Persian text (see [DESIGN.md](DESIGN.md))
 - Drop an audio file on the menu bar icon or the window
 - Global hotkey: double-tap Fn
 
@@ -28,6 +29,14 @@ Check the download against `SHA256SUMS.txt` from the same release if you want to
 shasum -a 256 -c SHA256SUMS.txt
 ```
 
+## Interface
+
+- **Menu bar:** the icon shows whether TinyDictate is idle, recording or processing. Click it for the language picker, record button, transcript and Copy.
+- **Window** (Cmd-0): the editable transcript, with record, open file and float-on-top in the toolbar. The history column is hidden until you turn it on. An empty transcript shows where to drop a file.
+- **Settings** (Cmd-,): auto-copy, show in Dock, idle unload, models and the hotkey.
+
+Shortcuts: Cmd-R start or stop, Cmd-O open a file, Cmd-S save the transcript.
+
 ## Permissions
 
 - **Microphone**: required for dictation. macOS asks on first use.
@@ -37,6 +46,8 @@ shasum -a 256 -c SHA256SUMS.txt
 ## Using the hotkey
 
 Tap Fn (Globe) twice quickly: each press shorter than 300 ms, both within 400 ms. The same gesture stops the recording. Holding Fn, or combining it with another key or a mouse click, does nothing.
+
+When it starts a recording, TinyDictate opens the surface chosen in Settings: the desktop window, or a panel under the menu bar icon with the same controls as the menu. The panel closes when you click elsewhere; recording continues.
 
 ## Models
 
